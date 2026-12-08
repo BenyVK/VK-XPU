@@ -1,0 +1,28 @@
+# Project: VK-XPU  (Dev-C++ / TDM-GCC 64-bit) - builds VK-XPU.exe AND Setup.exe
+CPP      = g++.exe
+WINDRES  = windres.exe
+LIBS     = -static -static-libgcc -static-libstdc++ -mwindows -lgdi32 -luser32 -lcomctl32 -liphlpapi -ladvapi32 -lshell32
+SLIBS    = -static -static-libgcc -static-libstdc++ -mwindows -luser32 -ladvapi32 -lshell32
+CXXFLAGS = -std=gnu++14 -O2
+DEL      = del /Q
+
+.PHONY: all clean
+
+all: VK-XPU.exe Setup.exe
+
+clean:
+	-$(DEL) main.o app_res.o setup_res.o VK-XPU.exe Setup.exe
+
+VK-XPU.exe: main.o app_res.o
+	$(CPP) main.o app_res.o -o VK-XPU.exe $(LIBS)
+
+main.o: main.cpp vkxpu_core.h vkxpu_sensors.h vkxpu_overlay.h
+	$(CPP) -c main.cpp -o main.o $(CXXFLAGS)
+
+app_res.o: app.rc app.ico app.manifest
+	$(WINDRES) app.rc -O coff -o app_res.o
+
+# Setup.exe embeds VK-XPU.exe, so it is rebuilt whenever the program changes
+Setup.exe: setup.cpp setup.rc VK-XPU.exe
+	$(WINDRES) setup.rc -O coff -o setup_res.o
+	$(CPP) setup.cpp setup_res.o -o Setup.exe $(SLIBS) $(CXXFLAGS)
